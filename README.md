@@ -130,8 +130,6 @@ baron -i 46104 -f incom # read from stdin
 baron -i 59000 -f priv <<< admin
 ```
 
-![baron logo](https://algolymp.ru/static/img/baron.png)
-
 ## blanka
 *Create Ejuge contest from template.*
 
@@ -164,8 +162,6 @@ blanka -i 51011 -t 51000
 blanka -i 51013 -t 51000 -e
 ```
 
-![blanka logo](https://algolymp.ru/static/img/blanka.png)
-
 ## boban
 *Filter Ejudge runs.*
 
@@ -191,8 +187,6 @@ boban -i 50014 -f "status == PR" -c 1000
 boban -i 50014 -c 10000 2> /dev/null | wc -l
 ```
 
-![boban logo](https://algolymp.ru/static/img/boban.png)
-
 ## casper
 *Change Ejudge contest visibility by ids.*
 
@@ -217,8 +211,6 @@ echo 41014 | casper -m hide
 seq 40301 40315 | casper -m show
 casper -m hide # read from stdin
 ```
-
-![casper logo](https://algolymp.ru/static/img/casper.png)
 
 ## ejik
 *Refresh Ejudge contest by id.*
@@ -248,8 +240,6 @@ ejik --help
 ejik -v -i 47103
 ejik -i 40507
 ```
-
-![ejik logo](https://algolymp.ru/static/img/ejik.png)
 
 ## fara
 *Explorer for serve.cfg with mass modify.*
@@ -303,8 +293,6 @@ fara -f /home/judges/051009/conf/serve.cfg -q @problem:1,4,6 -s use_ac_not_ok | 
 fara -f serve.cfg -q @problem.id && fara -f serve.cfg -q @problem.id -s max_vm_size -u 512M | fara -q @problem.id -s max_stack_size -u 512M > serve.cfg.new
 ```
 
-![fara logo](https://algolymp.ru/static/img/fara.png)
-
 ## gibon
 *Polygon API methods multitool.*
 
@@ -347,8 +335,6 @@ gibon -i 363802 -m update
 for i in $(gibon -i 42619 -m contest); do gibon -i $i -m commit && gibon -i $i -m package; done
 ```
 
-![gibon logo](https://algolymp.ru/static/img/gibon.png)
-
 ## pepel
 *Generate hasher solution based on a/ans/out files.*
 
@@ -387,8 +373,6 @@ pepel -i "K/*.in.*" -a "K/*.out.*" > pepel.py
 pepel -i "tests/*[^.a]" -a "tests/*.a" | bat -l python
 pepel -i "*.in.*" -a "*.out.*" -z > pepel-mini.py
 ```
-
-![pepel logo](https://algolymp.ru/static/img/pepel.png)
 
 ## postyk
 *Service for printing Ejudge submits.*
@@ -432,8 +416,6 @@ postyk -i 1010
 postyk -i 54007 -t 300
 ```
 
-![postyk logo](https://algolymp.ru/static/img/postyk.png)
-
 ## ripper
 *Change Ejudge runs status.*
 
@@ -467,8 +449,6 @@ boban -i 48001 -f "status == PR" -c 2000 | ripper -i 48001 -s OK # smart code-re
 echo 8 | ripper -i 46512 -s RJ -c "remove #define int long long" # send run comment
 ```
 
-![ripper logo](https://algolymp.ru/static/img/ripper.png)
-
 ## scalp
 *Set incremental problem scoring using Polygon API.*
 
@@ -496,8 +476,6 @@ scalp --help
 scalp -i 330352
 scalp -i 330328 -s
 ```
-
-![scalp logo](https://algolymp.ru/static/img/scalp.png)
 
 ## shoga
 *Dump Ejudge contest tables.*
@@ -541,8 +519,6 @@ shoga -i 51000 -m reg | grep myav | cut -d ';' -f 3,6 # specified password
 shoga -i 434 -m ips # user IPs
 ```
 
-![shoga logo](https://algolymp.ru/static/img/shoga.png)
-
 ## valeria
 *Build valuer + textable using Polygon API.*
 
@@ -584,8 +560,6 @@ valeria -i 285375 -t moscow -c n -c m -c k
 valeria -i 396578 -t kaluga
 ```
 
-![valeria logo](https://algolymp.ru/static/img/valeria.png)
-
 ## vydra
 *Upload full problem package to Polygon using API.*
 
@@ -626,8 +600,6 @@ Designed as an alternative to [polygon-cli](https://github.com/kunyavskiy/polygo
 vydra --help
 vydra -i 364022
 ```
-
-![vydra logo](https://algolymp.ru/static/img/vydra.png)
 
 ## wooda
 *Upload problem files filtered by glob to Polygon using API.*
@@ -678,5 +650,3 @@ wooda -i 337320 -m ok -g solutions/sol_apachee.cpp # OK solution
 wooda -i 337320 -m incor -g solutions/brute.py # TL solution
 wooda -i 337320 -m sample -g "statements/russian/example.[0-9][0-9]"
 ```
-
-![wooda logo](https://algolymp.ru/static/img/wooda.png)
