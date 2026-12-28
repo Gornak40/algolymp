@@ -12,17 +12,24 @@ import (
 )
 
 const (
-	ModeTest              = "test"
-	ModeTags              = "tags"
-	ModeValidator         = "val"
-	ModeChecker           = "check"
-	ModeInteractor        = "inter"
-	ModeSolutionMain      = "main"
-	ModeSolutionCorrect   = "ok"
-	ModeSolutionIncorrect = "incor"
-	ModeSample            = "sample"
-	ModeImage             = "image" // statement resource
-	ModeFile              = "file"
+	ModeTest                      = "test"
+	ModeTags                      = "tags"
+	ModeValidator                 = "val"
+	ModeChecker                   = "check"
+	ModeInteractor                = "inter"
+	ModeSolutionMain              = "main"
+	ModeSolutionCorrect           = "ok"
+	ModeSolutionIncorrect         = "incor"
+	ModeSolutionWrongAnswer       = "wa"
+	ModeSolutionTimeLimit         = "tl"
+	ModeSolutionTLorOK            = "tlok"
+	ModeSolutionTLorML            = "tlml"
+	ModeSolutionMemoryLimit       = "ml"
+	ModeSolutionPresentationError = "pe"
+	ModeSolutionSkip              = "skip"
+	ModeSample                    = "sample"
+	ModeImage                     = "image" // statement resource
+	ModeFile                      = "file"
 )
 
 var (
@@ -47,6 +54,33 @@ func NewWooda(pClient *polygon.Polygon, pID int, mode string) *Wooda {
 	}
 }
 
+func solutionTag(mode string) polygon.SolutionTag {
+	switch mode {
+	case ModeSolutionMain:
+		return polygon.TagMain
+	case ModeSolutionCorrect:
+		return polygon.TagCorrect
+	case ModeSolutionIncorrect:
+		return polygon.TagIncorrect
+	case ModeSolutionWrongAnswer:
+		return polygon.TagWrongAnswer
+	case ModeSolutionTimeLimit:
+		return polygon.TagTimeLimit
+	case ModeSolutionTLorOK:
+		return polygon.TagTLorOK
+	case ModeSolutionTLorML:
+		return polygon.TagTLorML
+	case ModeSolutionMemoryLimit:
+		return polygon.TagMemoryLimit
+	case ModeSolutionPresentationError:
+		return polygon.TagPresentationError
+	case ModeSolutionSkip:
+		return polygon.TagDoNotRun
+	default:
+		return ""
+	}
+}
+
 func (w *Wooda) Resolve(path string) error {
 	logrus.WithFields(logrus.Fields{"mode": w.mode, "path": path}).Info("resolve file")
 	data, err := os.ReadFile(path)
@@ -54,6 +88,9 @@ func (w *Wooda) Resolve(path string) error {
 		return err
 	}
 	file := string(data)
+	if tag := solutionTag(w.mode); tag != "" {
+		return w.resolveSolution(path, file, tag)
+	}
 	switch w.mode {
 	case ModeTest:
 		return w.resolveTest(path, file, false)
@@ -65,12 +102,6 @@ func (w *Wooda) Resolve(path string) error {
 		return w.resolveChecker(path, file)
 	case ModeInteractor:
 		return w.resolveInteractor(path, file)
-	case ModeSolutionMain:
-		return w.resolveSolution(path, file, polygon.TagMain)
-	case ModeSolutionCorrect:
-		return w.resolveSolution(path, file, polygon.TagCorrect)
-	case ModeSolutionIncorrect:
-		return w.resolveSolution(path, file, polygon.TagIncorrect)
 	case ModeSample:
 		return w.resolveTest(path, file, true)
 	case ModeImage:

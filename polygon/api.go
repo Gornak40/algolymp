@@ -38,6 +38,7 @@ const (
 	TagPresentationError SolutionTag = "PE"
 	TagMemoryLimit       SolutionTag = "ML"
 	TagRuntimeError      SolutionTag = "RE"
+	TagDoNotRun          SolutionTag = "NR"
 )
 
 type FileType string

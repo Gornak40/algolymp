@@ -620,6 +620,13 @@ Matching uses natural order (`test.1.in`, `test.2.in`, ..., `test.10.in`, ...).
 - `main` - main solution
 - `ok` - correct solution
 - `incor` - incorrect solution
+- `wa` - wrong answer
+- `tl` - time limit
+- `tlok` - time limit or accepted
+- `tlml` - time limit or memory limit
+- `ml` - memory limit
+- `pe` - presentation error
+- `skip` - do not run
 - `sample` - sample (append, not replace)
 - `image` - statement resource (likely image)
 - `file` - file resource (testlib.h, etc.)
@@ -647,6 +654,6 @@ wooda -i 337320 -m check -g check.cpp
 wooda -i 337320 -m inter -g interactor.cpp
 wooda -i 337320 -m main -g solutions/main.cpp # Main solution
 wooda -i 337320 -m ok -g solutions/sol_apachee.cpp # OK solution
-wooda -i 337320 -m incor -g solutions/brute.py # TL solution
+wooda -i 337320 -m tl -g solutions/brute.py # TL solution
 wooda -i 337320 -m sample -g "statements/russian/example.[0-9][0-9]"
 ```
