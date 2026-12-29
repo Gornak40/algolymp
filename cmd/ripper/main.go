@@ -23,7 +23,7 @@ func main() {
 	verdicts = append(verdicts, submitVer)
 	sort.Strings(verdicts)
 
-	parser := argparse.NewParser("ripper", "Change Ejudge runs status (stdin input).")
+	parser := argparse.NewParser("ripper", "Change Ejudge runs status or submit solutions (stdin input).")
 	cID := parser.Int("i", "cid", &argparse.Options{
 		Required: true,
 		Help:     "Ejudge contest ID",
@@ -38,7 +38,7 @@ func main() {
 	})
 	pID := parser.Int("p", "pid", &argparse.Options{
 		Required: false,
-		Help:     "Problem ID to send",
+		Help:     "Ejudge problem ID (for submit only)",
 	})
 	if err := parser.Parse(os.Args); err != nil {
 		logrus.WithError(err).Fatal("bad arguments")
