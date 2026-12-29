@@ -183,8 +183,12 @@ func (ej *Ejudge) SubmitProblem(csid string, pID int, fname string) error {
 	if err != nil {
 		return err
 	}
-	logrus.WithFields(logrus.Fields{"CSID": csid, "lang_id": lid}).
-		Info("success send solution")
+	logrus.WithFields(logrus.Fields{
+		"CSID":    csid,
+		"lang_id": lid,
+		"pID":     pID,
+		"fname":   fname,
+	}).Info("success send solution")
 
 	return nil
 }

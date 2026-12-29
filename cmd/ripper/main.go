@@ -97,7 +97,7 @@ func resolveStatus(ejClient *ejudge.Ejudge, csid, status, comment string) error 
 }
 
 func resolveSubmit(ejClient *ejudge.Ejudge, csid string, pID int) error {
-	logrus.Info("waiting for solution names input...")
+	logrus.WithField("pID", pID).Info("waiting for solution names input...")
 	for {
 		var fname string
 		_, err := fmt.Scan(&fname)
@@ -107,7 +107,13 @@ func resolveSubmit(ejClient *ejudge.Ejudge, csid string, pID int) error {
 		if err != nil {
 			return err
 		}
-		if err := ejClient.SubmitProblem(csid, pID, fname); err != nil {
+		err = ejClient.SubmitProblem(csid, pID, fname)
+		if errors.Is(err, ejudge.ErrUnknownLanguage) {
+			logrus.WithError(err).WithField("name", fname).Warn("unknown language")
+
+			continue
+		}
+		if err != nil {
 			return err
 		}
 	}
