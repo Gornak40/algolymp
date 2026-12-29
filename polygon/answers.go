@@ -37,6 +37,14 @@ type ProblemAnswer struct {
 	Modified      bool   `json:"modified"`
 }
 
+type SolutionAnswer struct {
+	Name                    string `json:"name"`
+	ModificationTimeSeconds int    `json:"modificationTimeSeconds"`
+	Length                  int    `json:"length"`
+	SourceType              string `json:"sourceType"`
+	Tag                     string `json:"tag"`
+}
+
 type Answer struct {
 	Status  string          `json:"status"`
 	Comment string          `json:"comment"`

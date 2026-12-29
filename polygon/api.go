@@ -217,6 +217,22 @@ func (p *Polygon) GetProblem(pID int) (*ProblemAnswer, error) {
 	return &problems[0], nil
 }
 
+func (p *Polygon) GetSolutions(pID int) ([]SolutionAnswer, error) {
+	link, params := p.buildURL("problem.solutions", url.Values{
+		"problemId": {strconv.Itoa(pID)},
+	})
+	ansS, err := p.makeQuery(http.MethodGet, link, params)
+	if err != nil {
+		return nil, err
+	}
+	var solutions []SolutionAnswer
+	if err := json.Unmarshal(ansS.Result, &solutions); err != nil {
+		return nil, err
+	}
+
+	return solutions, nil
+}
+
 func (p *Polygon) GetTests(pID int) ([]TestAnswer, error) {
 	link, params := p.buildURL("problem.tests", url.Values{
 		"problemId": {strconv.Itoa(pID)},
@@ -240,6 +256,24 @@ func (p *Polygon) DownloadPackage(pID, packID int, packType string) ([]byte, err
 		"problemId": {strconv.Itoa(pID)},
 		"packageId": {strconv.Itoa(packID)},
 		"type":      {packType},
+	})
+	req, err := buildRequest(http.MethodPost, link, params)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := p.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	return io.ReadAll(resp.Body)
+}
+
+func (p *Polygon) DownloadSolution(pID int, name string) ([]byte, error) {
+	link, params := p.buildURL("problem.viewSolution", url.Values{
+		"problemId": {strconv.Itoa(pID)},
+		"name":      {name},
 	})
 	req, err := buildRequest(http.MethodPost, link, params)
 	if err != nil {

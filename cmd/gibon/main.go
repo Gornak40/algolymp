@@ -16,6 +16,7 @@ func main() {
 		gibon.ModeCommit,
 		gibon.ModeDownload,
 		gibon.ModePackage,
+		gibon.ModeSolutions,
 		gibon.ModeUpdate,
 	}
 
