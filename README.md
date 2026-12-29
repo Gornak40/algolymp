@@ -310,6 +310,7 @@ The method `contest` is useful when using [scalp](#scalp) or other [gibon](#gibo
 - `commit` - commit changes with empty message without email notification
 - `download` - download the latest (problem revision) linux package
 - `package` - build full package with verification
+- `solutions` - download all solution files and print their names
 - `update` - update working copy
 
 ### Flags
@@ -331,6 +332,7 @@ gibon -i 42619 -m contest
 gibon -i 363802 -m commit
 gibon -i 363802 -m download
 gibon -i 363802 -m package
+gibon -i 363802 -m solutions
 gibon -i 363802 -m update
 for i in $(gibon -i 42619 -m contest); do gibon -i $i -m commit && gibon -i $i -m package; done
 ```
