@@ -47,6 +47,7 @@ var Verdicts = map[string]int{
 //nolint:gochecknoglobals,mnd // ejudge constants
 var Languages = map[string]int{
 	".pas":  1,
+	".c":    3, // C lang is rarely enabled
 	".cpp":  3,
 	".java": 18,
 	".py":   23,
