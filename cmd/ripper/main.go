@@ -13,11 +13,14 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+const submitVer = "submit"
+
 func main() {
-	verdicts := make([]string, 0, len(ejudge.Verdicts))
+	verdicts := make([]string, 0, len(ejudge.Verdicts)+1)
 	for v := range ejudge.Verdicts {
 		verdicts = append(verdicts, v)
 	}
+	verdicts = append(verdicts, submitVer)
 	sort.Strings(verdicts)
 
 	parser := argparse.NewParser("ripper", "Change Ejudge runs status (stdin input).")
@@ -32,6 +35,10 @@ func main() {
 	comment := parser.String("c", "comment", &argparse.Options{
 		Required: false,
 		Help:     "Send run comment",
+	})
+	pID := parser.Int("p", "pid", &argparse.Options{
+		Required: false,
+		Help:     "Problem ID to send",
 	})
 	if err := parser.Parse(os.Args); err != nil {
 		logrus.WithError(err).Fatal("bad arguments")
@@ -50,6 +57,22 @@ func main() {
 		logrus.WithError(err).Fatal("master login failed")
 	}
 
+	if *status == submitVer {
+		if err := resolveSubmit(ejClient, csid, *pID); err != nil {
+			logrus.WithError(err).Fatal("failed to submit solutions")
+		}
+	} else {
+		if err := resolveStatus(ejClient, csid, *status, *comment); err != nil {
+			logrus.WithError(err).Fatal("failed to change runs status")
+		}
+	}
+
+	if err := ejClient.Logout(sid); err != nil {
+		logrus.WithError(err).Fatal("logout failed")
+	}
+}
+
+func resolveStatus(ejClient *ejudge.Ejudge, csid, status, comment string) error {
 	logrus.Info("waiting for run ids input...")
 	for {
 		var runID int
@@ -58,19 +81,36 @@ func main() {
 			break
 		}
 		if err != nil {
-			logrus.WithError(err).Fatal("invalid run id")
+			return err
 		}
-		if err := ejClient.ChangeRunStatus(csid, runID, *status); err != nil {
-			logrus.WithError(err).Fatal("failed change run status")
+		if err := ejClient.ChangeRunStatus(csid, runID, status); err != nil {
+			return err
 		}
-		if *comment != "" {
-			if err := ejClient.SendRunComment(csid, runID, *comment); err != nil {
-				logrus.WithError(err).Fatal("failed to send run comment")
+		if comment != "" {
+			if err := ejClient.SendRunComment(csid, runID, comment); err != nil {
+				return err
 			}
 		}
 	}
 
-	if err := ejClient.Logout(sid); err != nil {
-		logrus.WithError(err).Fatal("logout failed")
+	return nil
+}
+
+func resolveSubmit(ejClient *ejudge.Ejudge, csid string, pID int) error {
+	logrus.Info("waiting for solution names input...")
+	for {
+		var fname string
+		_, err := fmt.Scan(&fname)
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		if err := ejClient.SubmitProblem(csid, pID, fname); err != nil {
+			return err
+		}
 	}
+
+	return nil
 }
