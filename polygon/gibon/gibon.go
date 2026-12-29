@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"sort"
 
 	"github.com/Gornak40/algolymp/polygon"
 	"github.com/sirupsen/logrus"
@@ -97,8 +98,13 @@ func (g *Gibon) listProblems() error {
 	if err != nil {
 		return err
 	}
-	for _, p := range probs {
-		fmt.Println(p.ID) //nolint:forbidigo // Basic functionality.
+	names := make([]string, 0, len(probs))
+	for n := range probs {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		fmt.Println(probs[n].ID) //nolint:forbidigo // Basic functionality.
 	}
 
 	return nil
