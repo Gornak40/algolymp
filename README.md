@@ -310,6 +310,7 @@ The method `contest` is useful when using [scalp](#scalp) or other [gibon](#gibo
 - `commit` - commit changes with empty message without email notification
 - `download` - download the latest (problem revision) linux package
 - `package` - build full package with verification
+- `solutions` - download all solution files and print their names (check out [ripper](#ripper))
 - `update` - update working copy
 
 ### Flags
@@ -331,6 +332,7 @@ gibon -i 42619 -m contest
 gibon -i 363802 -m commit
 gibon -i 363802 -m download
 gibon -i 363802 -m package
+gibon -i 363802 -m solutions
 gibon -i 363802 -m update
 for i in $(gibon -i 42619 -m contest); do gibon -i $i -m commit && gibon -i $i -m package; done
 ```
@@ -417,7 +419,7 @@ postyk -i 54007 -t 300
 ```
 
 ## ripper
-*Change Ejudge runs status.*
+*Change Ejudge runs status or submit solutions.*
 
 ### About
 
@@ -429,8 +431,9 @@ Change runs status. Designed to work with [boban](#boban) or with raw ids from `
 
 ### Flags
 - `-i` - contest id (required)
-- `-s` - new status (required, `DQ|IG|OK|PR|RJ|SM|SV|rejudge`)
+- `-s` - new status (required, `DQ|IG|OK|PR|RJ|SM|SV|rejudge|submit`)
 - `-c` - send run comment (if empty, do not send)
+- `-p` - ejudge problem id (for `submit` only)
 
 ### Config
 - `ejudge.url`
@@ -447,6 +450,7 @@ boban -i 52010 -f "prob == 'D' && score >= 50" -c 10000 | ripper -i 52010 -s rej
 boban -i 50014 -f "login == 'barmaley' && status == OK" | ripper -i 50014 -s SM # torture a participant
 boban -i 48001 -f "status == PR" -c 2000 | ripper -i 48001 -s OK # smart code-review
 echo 8 | ripper -i 46512 -s RJ -c "remove #define int long long" # send run comment
+gibon -i 397524 -m solutions | ripper -i 5024 -s submit -p 3 # submit solutions from Polygon
 ```
 
 ## scalp

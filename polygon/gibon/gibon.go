@@ -11,14 +11,15 @@ import (
 )
 
 const (
-	ModeContest  = "contest"
-	ModeCommit   = "commit"
-	ModeDownload = "download"
-	ModePackage  = "package"
-	ModeUpdate   = "update"
+	ModeContest   = "contest"
+	ModeCommit    = "commit"
+	ModeDownload  = "download"
+	ModePackage   = "package"
+	ModeSolutions = "solutions"
+	ModeUpdate    = "update"
 )
 
-const packageMode = 0666
+const defaultMode = 0666
 
 var (
 	ErrNoPackage     = errors.New("no suitable package")
@@ -47,6 +48,8 @@ func (g *Gibon) Resolve(method string) error {
 		return g.resolveDownload()
 	case ModePackage:
 		return g.client.BuildPackage(g.pID, true, true)
+	case ModeSolutions:
+		return g.resolveSolutions()
 	case ModeUpdate:
 		return g.client.UpdateWorkingCopy(g.pID)
 	}
@@ -86,7 +89,7 @@ func (g *Gibon) resolveDownload() error {
 	fname := fmt.Sprintf("%s-%d-%s.zip", prob.Name, p.Revision, p.Type)
 	logrus.WithField("filename", fname).Info("save package")
 
-	return os.WriteFile(fname, data, packageMode)
+	return os.WriteFile(fname, data, defaultMode)
 }
 
 func (g *Gibon) listProblems() error {
@@ -96,6 +99,27 @@ func (g *Gibon) listProblems() error {
 	}
 	for _, p := range probs {
 		fmt.Println(p.ID) //nolint:forbidigo // Basic functionality.
+	}
+
+	return nil
+}
+
+func (g *Gibon) resolveSolutions() error {
+	sols, err := g.client.GetSolutions(g.pID)
+	if err != nil {
+		return err
+	}
+	logrus.WithField("count", len(sols)).Info("solutions found")
+	for _, s := range sols {
+		body, err := g.client.DownloadSolution(g.pID, s.Name)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(s.Name, body, defaultMode); err != nil {
+			return err
+		}
+		logrus.WithField("filename", s.Name).Info("save solution")
+		fmt.Println(s.Name) //nolint:forbidigo // Basic functionality.
 	}
 
 	return nil

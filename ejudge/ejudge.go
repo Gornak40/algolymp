@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
+	"os"
+	"path"
 	"regexp"
 	"strconv"
 
@@ -23,10 +25,11 @@ const (
 )
 
 var (
-	ErrParseMasterSID = errors.New("can't parse master SID")
-	ErrBadStatusCode  = errors.New("bad status code")
-	ErrBadFilter      = errors.New("bad filter expression")
-	ErrUnknownVerdict = errors.New("unknown verdict")
+	ErrParseMasterSID  = errors.New("can't parse master SID")
+	ErrBadStatusCode   = errors.New("bad status code")
+	ErrBadFilter       = errors.New("bad filter expression")
+	ErrUnknownLanguage = errors.New("unknown language")
+	ErrUnknownVerdict  = errors.New("unknown verdict")
 )
 
 //nolint:gochecknoglobals,mnd // ejudge constants
@@ -39,6 +42,15 @@ var Verdicts = map[string]int{
 	"RJ":      17,
 	"SM":      23,
 	"rejudge": 99,
+}
+
+//nolint:gochecknoglobals,mnd // ejudge constants
+var Languages = map[string]int{
+	".pas":  1,
+	".c":    3, // C lang is rarely enabled
+	".cpp":  3,
+	".java": 18,
+	".py":   23,
 }
 
 type Config struct {
@@ -147,6 +159,37 @@ func (ej *Ejudge) ChangeRunStatus(csid string, runID int, status string) error {
 	}
 	logrus.WithFields(logrus.Fields{"CSID": csid, "run": runID, "status": idx}).
 		Info("success set status")
+
+	return nil
+}
+
+func (ej *Ejudge) SubmitProblem(csid string, pID int, fname string) error {
+	ext := path.Ext(fname)
+	lid, ok := Languages[ext]
+	if !ok {
+		return fmt.Errorf("%w: %s", ErrUnknownLanguage, ext)
+	}
+	body, err := os.ReadFile(fname)
+	if err != nil {
+		return err
+	}
+	_, _, err = ej.postRequest(newMaster, url.Values{
+		"SID":       {csid},
+		"problem":   {strconv.Itoa(pID)},
+		"action":    {"40"},
+		"eoln_type": {"1"},
+		"text_form": {string(body)},
+		"lang_id":   {strconv.Itoa(lid)},
+	})
+	if err != nil {
+		return err
+	}
+	logrus.WithFields(logrus.Fields{
+		"CSID":    csid,
+		"lang_id": lid,
+		"pID":     pID,
+		"fname":   fname,
+	}).Info("success send solution")
 
 	return nil
 }
