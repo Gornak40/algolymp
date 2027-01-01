@@ -148,6 +148,13 @@ func (v *Vydra) uploadStatement(stat *Statement) error {
 		case "scoring.tex":
 			sr.Scoring(string(data))
 		default:
+			switch filepath.Ext(path) {
+			case ".png", ".jpg", ".jpeg", ".svg", ".eps":
+				logrus.WithField("path", path).Info("upload statement resource")
+
+				return v.client.SaveStatementResource(v.pID, filepath.Base(path), string(data))
+			}
+
 			return nil
 		}
 		logrus.WithField("path", path).Info("upload statement section")
