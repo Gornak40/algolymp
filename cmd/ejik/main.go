@@ -19,6 +19,10 @@ func main() {
 		Required: false,
 		Help:     "Show full output of check contest settings",
 	})
+	update := parser.Flag("u", "update", &argparse.Options{
+		Required: false,
+		Help:     "Update problems from Polygon",
+	})
 	if err := parser.Parse(os.Args); err != nil {
 		logrus.WithError(err).Fatal("bad arguments")
 	}
@@ -39,16 +43,23 @@ func main() {
 		logrus.WithError(err).Fatal("commit failed")
 	}
 
-	if err := ejClient.CheckContest(sid, *cID, *verbose); err != nil {
-		logrus.WithError(err).Fatal("check failed")
-	}
+	if *update { //nolint:nestif
+		if err := ejClient.UpdateFromPolygon(sid, *cID, cfg.Polygon, *verbose); err != nil {
+			logrus.WithError(err).Fatal("update failed")
+		}
+		logrus.Warn("you should check contest details and wait")
+	} else {
+		if err := ejClient.CheckContest(sid, *cID, *verbose); err != nil {
+			logrus.WithError(err).Fatal("check failed")
+		}
 
-	csid, err := ejClient.MasterLogin(sid, *cID)
-	if err != nil {
-		logrus.WithError(err).Fatal("master login failed")
-	}
-	if err := ejClient.ReloadConfig(csid); err != nil {
-		logrus.WithError(err).Fatal("reload config failed")
+		csid, err := ejClient.MasterLogin(sid, *cID)
+		if err != nil {
+			logrus.WithError(err).Fatal("master login failed")
+		}
+		if err := ejClient.ReloadConfig(csid); err != nil {
+			logrus.WithError(err).Fatal("reload config failed")
+		}
 	}
 
 	if err := ejClient.Logout(sid); err != nil {
